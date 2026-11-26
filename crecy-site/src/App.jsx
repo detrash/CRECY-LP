@@ -437,9 +437,8 @@ const App = () => {
             <button onClick={() => { toggleLang(); setMobileMenuOpen(false); }} className="text-lg font-heading font-bold text-slate-400 hover:text-white text-left">
               {lang === 'en' ? 'Mudar para Português' : 'Switch to English'}
             </button>
-            <a href="https://staking.recy.life/" target="_blank" rel="noopener noreferrer" className="bg-[#00A950] hover:bg-[#008f43] transition-colors text-white text-center text-sm font-bold uppercase py-4 px-6 mt-4 w-full block">Staking App</a>
-            <a href="https://app.crecy.workers.dev/" target="_blank" rel="noopener noreferrer" className="bg-slate-800 hover:bg-slate-700 transition-colors text-white text-center text-sm font-bold uppercase py-4 px-6 mt-2 w-full block">{t.login}</a>
-            <a href="mailto:phil@detrash.io" className="bg-white text-black text-center text-sm font-bold uppercase py-4 px-6 mt-2 w-full block">{t.contactDesk}</a>
+            <a href="https://app.recy.life" target="_blank" rel="noopener noreferrer" className="bg-slate-800 hover:bg-slate-700 transition-colors text-white text-center text-sm font-bold uppercase py-4 px-6 mt-2 w-full block">{t.login}</a>
+            <a href="mailto:phil@recy.life" className="bg-white text-black text-center text-sm font-bold uppercase py-4 px-6 mt-2 w-full block">{t.contactDesk}</a>
           </div>
         )}
       </nav>
