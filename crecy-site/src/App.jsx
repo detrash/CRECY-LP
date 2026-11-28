@@ -1961,6 +1961,9 @@ const App = () => {
             <p className="whitespace-nowrap font-bold uppercase tracking-widest">{t.footCopyright}</p>
           </div>
         </div>
+        <div className="mt-6 flex justify-center">
+  <OfficialContractBadge/>
+</div>
       </footer>
     </div>
   );
