@@ -1,3 +1,4 @@
+import { OfficialContractBadge } from './components/OfficialContractBadge';
 import React, { useState, useEffect } from 'react';
 
 // ============================================================================
