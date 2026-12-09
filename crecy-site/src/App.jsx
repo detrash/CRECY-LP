@@ -1,5 +1,31 @@
 import { OfficialContractBadge } from './components/OfficialContractBadge';
+import { PrivacyPolicyPage } from './components/PrivacyPolicyPage';
+import { TermsOfServicePage } from './components/TermsOfServicePage';
 import React, { useState, useEffect } from 'react';
+
+const isPrivacyPolicyPath = (pathname) => {
+  const normalized = (pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+  return normalized === '/privacy-policy' || normalized === '/privacy';
+};
+
+const isTermsOfServicePath = (pathname) => {
+  const normalized = (pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+  return normalized === '/terms-of-service' || normalized === '/terms';
+};
+
+const getInitialLang = () => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const queryLang = params.get('lang');
+    if (queryLang === 'pt' || queryLang === 'pt-br' || queryLang === 'pt-BR') return 'pt';
+    if (queryLang === 'en') return 'en';
+    const stored = window.localStorage.getItem('recy_lang');
+    if (stored === 'pt' || stored === 'en') return stored;
+  } catch {
+    // Fallback to default language if URLSearchParams/localStorage is unavailable
+  }
+  return 'en';
+};
 
 // ============================================================================
 // ÍCONES SVG INLINE (Sem dependências externas)
@@ -293,17 +319,7 @@ const translations = {
     riskLi2: "Liquidity is currently limited.",
     riskLi3: "Performance depends on continued growth in verified waste treatment volume and network participation.",
     riskLi4: "As with all digital assets, cRECY may be subject to price volatility and regulatory risks.",
-    riskFooter: "Investors should conduct their own due diligence and consider their risk tolerance before accumulating.",
-
-    privacyTitle: "Privacy Policy",
-    privacyText: [
-      "This Privacy Policy outlines how Detrash (\"we\", \"our\", or \"us\") handles information in connection with the cRECY platform. We are strongly committed to protecting your privacy and operate in strict accordance with the Brazilian General Data Protection Law (LGPD).",
-      "Data Collection & Usage: We do not actively collect, store, or commercialize any personally identifiable information (PII) from our website visitors. Any data generated through on-chain blockchain interactions is public by its cryptographic nature and governed by the respective network protocols rather than this website.",
-      "Cookies & Tracking: We prioritize your privacy. This website may use only strictly necessary technical cookies required for basic functionality. We do not use third-party tracking cookies, analytics pixels, or marketing trackers.",
-      "Third-Party Sharing: Because we do not collect personal data, we do not share, sell, or rent any personal information to third parties.",
-      "Your Rights (LGPD): Under the LGPD, you possess rights including access, correction, anonymization, and deletion of your data. Should you have any concerns regarding how these rights apply to your interaction with our protocol, you may exercise them by contacting our data protection officer.",
-      "Contact: For any privacy-related inquiries or to exercise your rights under the LGPD, please contact us at phil@detrash.io."
-    ]
+    riskFooter: "Investors should conduct their own due diligence and consider their risk tolerance before accumulating."
   },
   pt: {
     navThesis: "A Tese",
@@ -539,17 +555,7 @@ const translations = {
     riskLi2: "A liquidez é atualmente limitada.",
     riskLi3: "O desempenho depende do crescimento contínuo do volume de tratamento de resíduos verificado e da participação na rede.",
     riskLi4: "Como todos os ativos digitais, o cRECY pode estar sujeito a volatilidade de preços e riscos regulatórios.",
-    riskFooter: "Os investidores devem conduzir a sua própria devida diligência e considerar a sua tolerância ao risco antes de acumular.",
-
-    privacyTitle: "Política de Privacidade",
-    privacyText: [
-      "Esta Política de Privacidade descreve como a Detrash (\"nós\" ou \"nosso\") lida com as informações em relação à plataforma cRECY. Estamos fortemente comprometidos em proteger a sua privacidade e operamos em estrita conformidade com a Lei Geral de Proteção de Dados (LGPD) do Brasil.",
-      "Coleta e Uso de Dados: Não coletamos, armazenamos ou comercializamos ativamente nenhuma informação de identificação pessoal (PII) dos visitantes do nosso site. Quaisquer dados gerados através de interações on-chain em blockchain são públicos pela sua natureza criptográfica e regidos pelos respectivos protocolos de rede e não por este site.",
-      "Cookies e Rastreamento: Priorizamos a sua privacidade. Este site pode utilizar apenas cookies técnicos estritamente necessários para o funcionamento básico. Não utilizamos cookies de rastreamento de terceiros, pixels de análise ou rastreadores de marketing.",
-      "Compartilhamento com Terceiros: Como não coletamos dados pessoais, não compartilhamos, vendemos ou alugamos nenhuma informação pessoal a terceiros.",
-      "Os Seus Direitos (LGPD): Nos termos da LGPD, o utilizador possui direitos que incluem o acesso, correção, anonimização e exclusão dos seus dados. Caso tenha alguma dúvida sobre como estes direitos se aplicam à sua interação com o nosso protocolo, poderá exercê-los contatando a nossa equipa.",
-      "Contato: Para quaisquer questões relacionadas com a privacidade ou para exercer os seus direitos ao abrigo da LGPD, por favor contate-nos através de phil@detrash.io."
-    ]
+    riskFooter: "Os investidores devem conduzir a sua própria devida diligência e considerar a sua tolerância ao risco antes de acumular."
   }
 };
 
@@ -1123,15 +1129,49 @@ const AppScreenViewer = ({ moduleId, screen, screenIndex, onExpand, expandLabel 
 // COMPONENTE PRINCIPAL DA LANDING PAGE
 // ============================================================================
 const App = () => {
-  const [lang, setLang] = useState('en');
+  const [pathname, setPathname] = useState(() => window.location.pathname || '/');
+  const [lang, setLang] = useState(getInitialLang);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeTab, setActiveTab] = useState('retail');
   const [activeAppModule, setActiveAppModule] = useState('dashboard');
   const [activeScreenIndex, setActiveScreenIndex] = useState(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [activeModal, setActiveModal] = useState(null); // null | 'risk' | 'privacy'
+  const [activeModal, setActiveModal] = useState(null); // null | 'risk'
   const [lightboxScreen, setLightboxScreen] = useState(null);
+
+  const isPrivacyPage = isPrivacyPolicyPath(pathname);
+  const isTermsPage = isTermsOfServicePath(pathname);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setPathname(window.location.pathname || '/');
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (!isPrivacyPage && !isTermsPage) {
+      document.title = 'cRECY';
+    }
+    if (!window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = 0;
+    }
+  }, [pathname, isPrivacyPage, isTermsPage]);
+
+  const navigateTo = (targetPath) => {
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({}, '', targetPath);
+    }
+    setPathname(targetPath);
+    setActiveModal(null);
+    setLightboxScreen(null);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    document.documentElement.scrollTop = 0;
+  };
 
   const langKey = lang === 'pt' ? 'pt' : 'en';
   const t = translations[langKey];
@@ -1177,7 +1217,15 @@ const App = () => {
   }, []);
 
   const toggleLang = () => {
-    setLang(lang === 'en' ? 'pt' : 'en');
+    setLang((prev) => {
+      const next = prev === 'en' ? 'pt' : 'en';
+      try {
+        window.localStorage.setItem('recy_lang', next);
+      } catch {
+        // Ignore storage restrictions
+      }
+      return next;
+    });
   };
 
   const handleSelectModule = (moduleId) => {
@@ -1196,6 +1244,28 @@ const App = () => {
     }
   };
 
+  if (isPrivacyPage) {
+    return (
+      <PrivacyPolicyPage
+        lang={lang}
+        onToggleLang={toggleLang}
+        onNavigateHome={() => navigateTo('/')}
+        onNavigateTerms={() => navigateTo('/terms-of-service')}
+      />
+    );
+  }
+
+  if (isTermsPage) {
+    return (
+      <TermsOfServicePage
+        lang={lang}
+        onToggleLang={toggleLang}
+        onNavigateHome={() => navigateTo('/')}
+        onNavigatePrivacy={() => navigateTo('/privacy-policy')}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-slate-200 font-body selection:bg-[#002766] selection:text-white">
       <style dangerouslySetInnerHTML={{
@@ -1208,7 +1278,7 @@ const App = () => {
       }} />
 
       {/* ====================================================================
-          MODAIS DE COMPLIANCE (Risk Considerations & Privacy Policy)
+          MODAL DE COMPLIANCE (Risk Considerations)
          ==================================================================== */}
       {activeModal && (
         <div
@@ -1237,26 +1307,6 @@ const App = () => {
                   <li className="flex items-start"><span className="text-[#00A950] mr-4 font-bold">-</span><span>{t.riskLi4}</span></li>
                 </ul>
                 <p className="text-slate-400 font-body font-light pt-6 border-t border-slate-800">{t.riskFooter}</p>
-              </>
-            )}
-
-            {activeModal === 'privacy' && (
-              <>
-                <h3 className="text-3xl text-white font-bold mb-8 font-heading tracking-tight">{t.privacyTitle}</h3>
-                <div className="space-y-4">
-                  {t.privacyText.map((paragraph, index) => (
-                    <p key={index} className="text-slate-300 font-body font-light text-lg leading-relaxed">
-                      {paragraph.includes(':') ? (
-                        <>
-                          <strong className="text-white font-bold">{paragraph.split(':')[0]}:</strong>
-                          {paragraph.slice(paragraph.indexOf(':') + 1)}
-                        </>
-                      ) : (
-                        paragraph
-                      )}
-                    </p>
-                  ))}
-                </div>
               </>
             )}
           </div>
@@ -1926,14 +1976,33 @@ const App = () => {
                 {t.footCol2}
               </h4>
               <ul className="space-y-4 text-sm text-slate-500 font-light">
-                <li><a href="#" className="hover:text-white transition-colors">{t.footCol2Li1}</a></li>
                 <li>
-                  <button
-                    onClick={() => setActiveModal('privacy')}
-                    className="hover:text-white transition-colors cursor-pointer text-left"
+                  <a
+                    href="/terms-of-service"
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                        e.preventDefault();
+                        navigateTo('/terms-of-service');
+                      }
+                    }}
+                    className="hover:text-white transition-colors"
+                  >
+                    {t.footCol2Li1}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/privacy-policy"
+                    onClick={(e) => {
+                      if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                        e.preventDefault();
+                        navigateTo('/privacy-policy');
+                      }
+                    }}
+                    className="hover:text-white transition-colors"
                   >
                     {t.footCol2Li2}
-                  </button>
+                  </a>
                 </li>
                 <li>
                   <button
